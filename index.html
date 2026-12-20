@@ -505,9 +505,107 @@ await db.SaveChangesAsync();</code></pre>
 <section class="section" id="security">
  <div class="eyebrow">12 · Security</div><h2>Authentication, authorization, JWT and CORS</h2>
  <div class="grid"><div class="mini"><strong>Authentication</strong>“Who are you?” Verifies identity, for example by validating a token.</div><div class="mini"><strong>Authorization</strong>“What can you do?” Checks roles, claims or policies for access.</div><div class="mini"><strong>JWT</strong>A signed token format commonly used to carry identity/claims between client and API.</div><div class="mini"><strong>CORS</strong>Browser security mechanism that controls which origins may access a server's resources.</div></div>
- <h3>JWT request flow (simplified)</h3>
- <ol><li>User signs in through an identity provider or authentication endpoint.</li><li>Client receives an access token.</li><li>Client sends it in <code>Authorization: Bearer &lt;token&gt;</code>.</li><li>API validates signature, issuer, audience and expiry.</li><li>Authorization policies determine whether the user may access the endpoint.</li></ol>
- <div class="callout warn">Do not store secrets or production credentials in source code. Use secure configuration/secret stores, HTTPS, least-privilege permissions, token expiry and proper validation. JWT is not automatically encrypted; a signed JWT payload is usually readable by its holder.</div>
+ <h3>Authentication methods</h3>
+ <p>Authentication proves the identity of a user, service or application. The right method depends on the client and the trust boundary; do not treat every method as interchangeable.</p>
+ <div class="table-wrap"><table><thead><tr><th>Method</th><th>How it works</th><th>Important note</th></tr></thead><tbody>
+ <tr><td><strong>Basic authentication</strong></td><td>Sends a username and password encoded with Base64.</td><td>Base64 is not encryption. Use HTTPS, and prefer modern identity protocols for most applications.</td></tr>
+ <tr><td><strong>Bearer token</strong></td><td>Client sends an access token in the <code>Authorization</code> header.</td><td>“Bearer” describes how the token is presented; the token may be a JWT or an opaque value.</td></tr>
+ <tr><td><strong>JWT</strong></td><td>A compact token format commonly used for signed claims.</td><td>Header and payload are normally readable; a signature protects integrity, not confidentiality.</td></tr>
+ <tr><td><strong>OAuth 2.0 / OpenID Connect</strong></td><td>OAuth 2.0 delegates authorization; OpenID Connect (OIDC) adds an identity layer.</td><td>Use a trusted identity provider and the appropriate flow for the client type.</td></tr>
+ <tr><td><strong>API key</strong></td><td>A key identifies an application or calling client.</td><td>It is not a substitute for user authentication or fine-grained authorization. Keep, rotate and scope keys carefully.</td></tr>
+ <tr><td><strong>Cookie / session</strong></td><td>Browser sends a server-issued cookie on later requests.</td><td>Use secure cookie settings and consider CSRF protections for state-changing requests.</td></tr>
+ <tr><td><strong>Client certificate (mTLS)</strong></td><td>Both sides use certificates to authenticate a TLS connection.</td><td>Common for service-to-service communication; certificate issuance and rotation need management.</td></tr>
+ <tr><td><strong>Windows authentication</strong></td><td>Uses Windows or Active Directory credentials.</td><td>Common in trusted internal environments; generally not for public-facing APIs.</td></tr>
+ </tbody></table></div>
+ <h3>JWT request flow</h3>
+ <div class="grid">
+  <div class="mini"><strong>1. Sign in</strong>The client sends credentials to a trusted identity provider or login endpoint over HTTPS.</div>
+  <div class="mini"><strong>2. Receive a token</strong>After validation, the client receives an access token with an expiry.</div>
+  <div class="mini"><strong>3. Call the API</strong>The client sends <code>Authorization: Bearer &lt;token&gt;</code> with a protected request.</div>
+  <div class="mini"><strong>4. Validate identity</strong>The API validates the signature, issuer, audience and token lifetime.</div>
+  <div class="mini"><strong>5. Check access</strong>Authorization policies, roles or claims decide whether the authenticated identity may perform the operation.</div>
+ </div>
+ <p>A JWT is commonly represented as <code>Header.Payload.Signature</code>. The header identifies token metadata, the payload carries claims, and the signature detects tampering. Do not put passwords, secrets or other confidential data in an ordinary signed JWT.</p>
+ <h3>Configure JWT bearer authentication in ASP.NET Core</h3>
+ <p>This example configures an API to <em>validate</em> tokens. In a real application, obtain tokens from a trusted identity provider; token issuance and key management are separate responsibilities.</p>
+ <pre><code>using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+
+var builder = WebApplication.CreateBuilder(args);
+
+var jwt = builder.Configuration.GetSection("Jwt");
+var issuer = jwt["Issuer"]
+    ?? throw new InvalidOperationException("Jwt:Issuer is not configured.");
+var audience = jwt["Audience"]
+    ?? throw new InvalidOperationException("Jwt:Audience is not configured.");
+var signingKey = jwt["SigningKey"]
+    ?? throw new InvalidOperationException("Jwt:SigningKey is not configured.");
+var signingKeyBytes = Encoding.UTF8.GetBytes(signingKey);
+if (signingKeyBytes.Length < 32)
+{
+    throw new InvalidOperationException("Jwt:SigningKey must be at least 256 bits.");
+}
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = issuer,
+            ValidateAudience = true,
+            ValidAudience = audience,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(signingKeyBytes)
+        };
+    });
+
+builder.Services.AddAuthorization();
+builder.Services.AddControllers();
+
+var app = builder.Build();
+
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
+app.Run();</code></pre>
+ <p>Supply the <code>Jwt:Issuer</code>, <code>Jwt:Audience</code> and <code>Jwt:SigningKey</code> settings through a secure configuration provider. This symmetric-key example requires a generated key of at least 256 bits; never commit signing keys or production credentials. Add the <code>Microsoft.AspNetCore.Authentication.JwtBearer</code> package if it is not already available for your target framework. For production, follow your identity provider's signing-key and rotation guidance rather than copying a demo key setup.</p>
+ <h3>Protect endpoints</h3>
+ <pre><code>[Authorize]
+[HttpGet("users")]
+public IActionResult GetUsers()
+{
+    return Ok("Authenticated user can access this API");
+}
+
+[AllowAnonymous]
+[HttpPost("login")]
+public IActionResult Login()
+{
+    return Ok("Public sign-in endpoint");
+}
+
+[Authorize(Roles = "Admin")]
+[HttpDelete("{id:int}")]
+public IActionResult DeleteUser(int id)
+{
+    return Ok("Admin can delete this user");
+}</code></pre>
+ <p><code>[Authorize]</code> requires an authenticated identity. <code>[AllowAnonymous]</code> permits access without authentication, and a role or policy can further restrict an endpoint.</p>
+ <h3>Authentication vs authorization</h3>
+ <div class="table-wrap"><table><thead><tr><th>Authentication</th><th>Authorization</th></tr></thead><tbody>
+ <tr><td>Verifies identity: “Who are you?”</td><td>Checks access: “What are you allowed to do?”</td></tr>
+ <tr><td>Examples: validating a password, cookie or token.</td><td>Examples: role, claim or policy checks.</td></tr>
+ <tr><td>Establishes the caller's identity.</td><td>Uses the identity and access rules to allow or deny an operation.</td></tr>
+ <tr><td>Failure commonly results in HTTP 401.</td><td>An authenticated caller without permission commonly receives HTTP 403.</td></tr>
+ </tbody></table></div>
+ <div class="callout"><strong>Remember:</strong> Both an Employee and an Admin may authenticate successfully, but only an Admin may be authorized to delete users. OAuth 2.0 is an authorization framework; use OIDC when an authentication/identity layer is needed.</div>
+ <div class="callout warn"><strong>Security checklist:</strong> Require HTTPS, validate issuer/audience/signature/expiry, use short-lived access tokens where appropriate, keep keys in secure configuration, apply least privilege, and avoid logging credentials or tokens. JWT is not automatically encrypted: a signed JWT payload is usually readable by its holder.</div>
+ <h3>CORS is separate from authentication</h3>
+ <p>CORS is a browser-enforced policy that controls which web origins may read responses. It does not authenticate callers or replace API authorization. Configure only the origins and methods the application needs.</p>
 </section>
 
 <section class="section" id="testing">
@@ -602,6 +700,8 @@ public class DiscountServiceTests
  <details><summary>23. What is IDisposable / using?</summary><p>IDisposable provides a deterministic cleanup pattern for resources. A using statement or declaration ensures Dispose is called when the scope ends, including when exceptions occur.</p></details>
  <details><summary>24. What is the difference between IEnumerable and IQueryable?</summary><p>IEnumerable represents in-memory or enumerable iteration. IQueryable represents a query that a provider can translate, such as LINQ-to-Entities translated into SQL. Be careful where execution happens.</p></details>
  <details><summary>25. How do you explain your transition from React to .NET?</summary><p>“My frontend experience helps me understand the full request lifecycle and API contracts. I am extending that experience into C# and ASP.NET Core, focusing on API design, dependency injection, EF Core, security, testing and production performance. I have built a customer API to apply these concepts end to end.”</p></details>
+ <details><summary>26. Is a JWT payload encrypted?</summary><p>Usually not. A signed JWT protects integrity, but its header and payload are typically readable by whoever has the token. Do not put secrets or confidential information in them.</p></details>
+ <details><summary>27. What is the difference between OAuth 2.0 and OpenID Connect?</summary><p>OAuth 2.0 is an authorization framework for delegated access. OpenID Connect builds on OAuth 2.0 and adds an identity layer for authentication.</p></details>
  </div>
  <h3>How to structure a strong senior-level answer</h3>
  <ol><li>Define the concept in one sentence.</li><li>Explain how it works internally or in a request flow.</li><li>Show a small code or architecture example.</li><li>Explain when you would use it and one trade-off.</li><li>Connect it to a real project or production scenario.</li></ol>
@@ -616,6 +716,10 @@ public class DiscountServiceTests
  <div class="quiz-q"><strong>3. Which DI lifetime is typically one per HTTP request?</strong><label><input type="radio" name="q3" value="a"> Singleton</label><label><input type="radio" name="q3" value="b"> Transient</label><label><input type="radio" name="q3" value="c"> Scoped</label></div>
  <div class="quiz-q"><strong>4. What does HTTP 404 mean?</strong><label><input type="radio" name="q4" value="a"> Created</label><label><input type="radio" name="q4" value="b"> Not Found</label><label><input type="radio" name="q4" value="c"> Unauthorized</label></div>
  <div class="quiz-q"><strong>5. What is EF Core?</strong><label><input type="radio" name="q5" value="a"> An ORM</label><label><input type="radio" name="q5" value="b"> A browser</label><label><input type="radio" name="q5" value="c"> A programming language</label></div>
+ <div class="quiz-q"><strong>6. What does authentication verify?</strong><label><input type="radio" name="q6" value="a"> A caller's identity</label><label><input type="radio" name="q6" value="b"> Database performance</label><label><input type="radio" name="q6" value="c"> API version</label></div>
+ <div class="quiz-q"><strong>7. What does a signed JWT signature provide?</strong><label><input type="radio" name="q7" value="a"> Encryption of its payload</label><label><input type="radio" name="q7" value="b"> Integrity protection against tampering</label><label><input type="radio" name="q7" value="c"> Automatic permission checks</label></div>
+ <div class="quiz-q"><strong>8. What does OAuth 2.0 primarily provide?</strong><label><input type="radio" name="q8" value="a"> Delegated authorization</label><label><input type="radio" name="q8" value="b"> Database encryption</label><label><input type="radio" name="q8" value="c"> HTML rendering</label></div>
+ <div class="quiz-q"><strong>9. What does HTTP 403 usually mean?</strong><label><input type="radio" name="q9" value="a"> The caller is not authenticated</label><label><input type="radio" name="q9" value="b"> The authenticated caller lacks permission</label><label><input type="radio" name="q9" value="c"> The resource was created</label></div>
  <button class="btn primary" type="submit">Check answers</button><button class="btn" type="reset">Reset</button><div id="quizResult" class="result" aria-live="polite"></div>
  </form>
 </section>
@@ -632,6 +736,17 @@ public class DiscountServiceTests
  <h3>Repository</h3>
  <p>This guide is designed to live in your repository as <code>index.html</code>:</p>
  <p><a href="https://github.com/yogeshshingare8-commits/dot-net-learning" target="_blank" rel="noopener">github.com/yogeshshingare8-commits/dot-net-learning ↗</a></p>
+ <details><summary>How to add another learning concept</summary>
+  <ol><li>Add a new <code>&lt;section class="section" id="unique-topic-id"&gt;</code> in the learning path, following an existing section's heading, examples and callouts.</li><li>Add a matching <code>&lt;a href="#unique-topic-id"&gt;Topic name&lt;/a&gt;</code> to the sidebar navigation. Keep the ID unique and make the link target match it.</li><li>The topic search and active-section highlighting work automatically. If you add quiz questions, give each a new radio name such as <code>q10</code> and add its correct value to the quiz answer map in the script.</li></ol>
+  <pre><code>&lt;section class="section" id="unique-topic-id"&gt;
+  &lt;div class="eyebrow"&gt;Topic category&lt;/div&gt;
+  &lt;h2&gt;Concept name&lt;/h2&gt;
+  &lt;p&gt;Explain the idea in plain language.&lt;/p&gt;
+  &lt;h3&gt;Example&lt;/h3&gt;
+  &lt;pre&gt;&lt;code&gt;Add a focused example here.&lt;/code&gt;&lt;/pre&gt;
+  &lt;div class="callout"&gt;Summarise the key point.&lt;/div&gt;
+&lt;/section&gt;</code></pre>
+ </details>
  <p class="muted small">Version/support information in this guide is stated as of December 2026. Check official Microsoft lifecycle pages before choosing a production target framework. This is a learning guide, not a substitute for project-specific documentation or security review.</p>
 </section>
 <div class="footer">Built as a self-paced .NET learning companion · Tick topics, practise code, explain concepts aloud.</div>
@@ -647,7 +762,7 @@ function updateProgress(){const done=tasks.filter(t=>t.checked).length;const pct
 updateProgress();
 document.getElementById('navSearch').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#nav a').forEach(a=>a.style.display=a.textContent.toLowerCase().includes(q)?'block':'none');});
 document.querySelectorAll('pre').forEach(pre=>{const b=document.createElement('button');b.className='copy';b.textContent='Copy';b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(pre.innerText);b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1200);}catch{b.textContent='Select text';}});pre.appendChild(b);});
-document.getElementById('quizForm').addEventListener('submit',e=>{e.preventDefault();const answers={q1:'b',q2:'a',q3:'c',q4:'b',q5:'a'};let score=0;for(const [q,a] of Object.entries(answers)){if(new FormData(e.target).get(q)===a)score++;}document.getElementById('quizResult').textContent=`You scored ${score}/5. ${score===5?'Excellent!':score>=3?'Good progress — revise the missed topics.':'Review the foundation sections and try again.'}`;});
+document.getElementById('quizForm').addEventListener('submit',e=>{e.preventDefault();const answers={q1:'b',q2:'a',q3:'c',q4:'b',q5:'a',q6:'a',q7:'b',q8:'a',q9:'b'};let score=0;for(const [q,a] of Object.entries(answers)){if(new FormData(e.target).get(q)===a)score++;}document.getElementById('quizResult').textContent=`You scored ${score}/${Object.keys(answers).length}. ${score===Object.keys(answers).length?'Excellent!':score>=Math.ceil(Object.keys(answers).length*0.6)?'Good progress — revise the missed topics.':'Review the foundation sections and try again.'}`;});
 const links=[...document.querySelectorAll('#nav a')];const sections=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){links.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+entry.target.id));}}),{rootMargin:'-20% 0px -70% 0px'});sections.forEach(s=>observer.observe(s));
 </script>
 </body>
