@@ -1,0 +1,357 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>React & JavaScript Interview Guide</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#596579;--line:#dce3ee;--blue:#2457c5;--soft:#edf3ff;--green:#eaf8f0;--code:#111827}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#172b59,#2457c5);color:#fff;padding:34px 20px}header>div,main{max-width:1120px;margin:auto}
+h1{font-size:clamp(27px,4vw,40px);line-height:1.2;margin:0 0 8px}header p{margin:0;color:#e5ecff}
+main{padding:20px 15px 55px}.toolbar{position:sticky;top:0;z-index:4;background:rgba(244,246,251,.96);padding:10px 0;backdrop-filter:blur(8px)}
+input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:9px;font-size:16px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0}button{border:0;border-radius:8px;background:var(--blue);color:white;padding:9px 13px;font-weight:600;cursor:pointer}button.alt{background:#e4eaf4;color:#26344c}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);gap:20px;align-items:start}nav{position:sticky;top:110px;max-height:calc(100vh - 125px);overflow:auto;background:white;border:1px solid var(--line);border-radius:12px;padding:14px}nav b{display:block;margin-bottom:7px}nav a{display:block;color:var(--blue);text-decoration:none;font-size:13px;padding:4px 0}nav a:hover{text-decoration:underline}
+.topic{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:21px;margin-bottom:16px;scroll-margin-top:110px}h2{font-size:22px;line-height:1.3;margin:4px 0 12px}h3{font-size:17px;margin:17px 0 5px}p{margin:7px 0}.tag{display:inline-block;background:var(--soft);color:#234a9e;border-radius:18px;padding:2px 9px;font-size:12px;font-weight:700}
+.answer,.tip{padding:12px 14px;border-radius:7px;margin:11px 0}.answer{background:var(--green);border-left:4px solid #27945b}.tip{background:var(--soft);border-left:4px solid var(--blue)}
+pre{background:var(--code);color:#e5e7eb;padding:14px;border-radius:9px;overflow:auto;font:13px/1.55 ui-monospace,Consolas,monospace}code{font-family:ui-monospace,Consolas,monospace}table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}td,th{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{background:#eff3f9}.small{font-size:13px;color:var(--muted)}.hidden{display:none!important}footer{text-align:center;color:var(--muted);padding:25px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}nav{position:static;max-height:240px;columns:2}.topic{padding:16px}}
+@media print{body{background:#fff}.toolbar,nav{display:none!important}.layout{display:block}.topic{break-inside:avoid;border:0;border-bottom:1px solid #bbb;padding:12px 0}pre{white-space:pre-wrap;word-break:break-word}header{background:#fff;color:#000;padding:10px 0}header p{color:#333}}
+</style></head><body>
+<header><div><h1>React & JavaScript Interview Study Guide</h1><p>Simple explanations · Interview-ready answers · Code examples · Real-world use cases · Follow-up points</p></div></header>
+<main><div class="toolbar"><input id="search" type="search" placeholder="Search topics: debounce, useRef, AWS, SSR..." aria-label="Search topics">
+<div class="actions"><button onclick="expandAll(true)">Expand all</button><button class="alt" onclick="expandAll(false)">Collapse all</button><button class="alt" onclick="window.print()">Print / Save as PDF</button></div>
+<p class="small">Study tip: Understand the simple meaning, then practise saying the green interview answer aloud. The examples are for learning; adapt them to your project's setup.</p></div>
+<div class="layout"><nav><b>Topic index</b><a href="#q1">1. Closure</a><a href="#q2">2. Debouncing</a><a href="#q3">3. Throttling</a><a href="#q4">4. Controlled Component</a><a href="#q5">5. Uncontrolled Component</a><a href="#q6">6. Lazy Loading</a><a href="#q7">7. Error Boundary</a><a href="#q8">8. React.memo</a><a href="#q9">9. Event Handler</a><a href="#q10">10. Higher-Order Component (HOC)</a><a href="#q11">11. Synthetic Events</a><a href="#q12">12. Refs</a><a href="#q13">13. State vs Props</a><a href="#q14">14. Lifting State Up</a><a href="#q15">15. Bundling, Code Splitting, Lazy Loading &amp; Suspense</a><a href="#q16">16. Webpack</a><a href="#q17">17. Event Bubbling</a><a href="#q18">18. CSR vs SSR</a><a href="#q19">19. React deployment on AWS</a><a href="#q20">20. Microservices vs Micro Frontends</a><a href="#q21">21. HTML / HTML5</a><a href="#quick">Quick revision table</a></nav>
+<div id="content">
+<section class="topic" id="q1" data-search="closure javascript a function keeps access to variables from its outer lexical scope, even after the outer function has finished. private data, counters, function factories, callbacks, debouncing and throttling. scope says where a variable is accessible. closure is the function retaining access to variables in its surrounding lexical scope.">
+<span class="tag">JavaScript</span><h2>1. Closure</h2>
+<p><b>Simple meaning:</b> A function keeps access to variables from its outer lexical scope, even after the outer function has finished.</p>
+<div class="answer"><b>Interview answer:</b> “A closure is a function together with its surrounding lexical environment. It lets the function continue accessing outer-scope variables after the outer function has completed.”</div>
+<h3>Example</h3><pre><code>function createCounter() {
+  let count = 0;
+  return function () {
+    count++;
+    return count;
+  };
+}
+const counter = createCounter();
+console.log(counter()); // 1
+console.log(counter()); // 2</code></pre>
+<p><b>Real-world use:</b> Private data, counters, function factories, callbacks, debouncing and throttling.</p>
+<div class="tip"><b>Follow-up / important point:</b> Scope says where a variable is accessible. Closure is the function retaining access to variables in its surrounding lexical scope.</div>
+</section>
+<section class="topic" id="q2" data-search="debouncing javascript wait until the user stops triggering an event for a chosen time, then run the function. each new event resets the timer. search suggestions, autocomplete, validation after typing, resize handling. debounce = after activity stops. it reduces repeated work when the user is still typing.">
+<span class="tag">JavaScript</span><h2>2. Debouncing</h2>
+<p><b>Simple meaning:</b> Wait until the user stops triggering an event for a chosen time, then run the function. Each new event resets the timer.</p>
+<div class="answer"><b>Interview answer:</b> “Debouncing delays a function until a specified period has passed without another event. If another event happens, the timer resets. It is commonly used in search boxes to avoid calling an API for every keystroke.”</div>
+<h3>Example</h3><pre><code>function debounce(callback, delay) {
+  let timer;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() =&gt; callback.apply(this, args), delay);
+  };
+}
+const search = debounce(value =&gt; {
+  console.log("Call search API:", value);
+}, 500);
+// search("Y"); search("Yo"); search("Yogesh");
+// Only "Yogesh" runs after 500ms without typing.</code></pre>
+<p><b>Real-world use:</b> Search suggestions, autocomplete, validation after typing, resize handling.</p>
+<div class="tip"><b>Follow-up / important point:</b> Debounce = after activity stops. It reduces repeated work when the user is still typing.</div>
+</section>
+<section class="topic" id="q3" data-search="throttling javascript limit how often a function can run. it runs at most once in a chosen time interval. scroll tracking, mouse movement, resize handling. debounce waits for inactivity; throttle allows execution at a controlled rate.">
+<span class="tag">JavaScript</span><h2>3. Throttling</h2>
+<p><b>Simple meaning:</b> Limit how often a function can run. It runs at most once in a chosen time interval.</p>
+<div class="answer"><b>Interview answer:</b> “Throttling controls a function's execution frequency. It ensures the function runs at most once during a specified interval. It is useful for frequent events such as scrolling.”</div>
+<h3>Example</h3><pre><code>function throttle(callback, delay) {
+  let lastRun = 0;
+  return function (...args) {
+    const now = Date.now();
+    if (now - lastRun &gt;= delay) {
+      lastRun = now;
+      callback.apply(this, args);
+    }
+  };
+}
+window.addEventListener("scroll",
+  throttle(() =&gt; console.log("scroll"), 1000)
+);</code></pre>
+<p><b>Real-world use:</b> Scroll tracking, mouse movement, resize handling.</p>
+<div class="tip"><b>Follow-up / important point:</b> Debounce waits for inactivity; throttle allows execution at a controlled rate.</div>
+</section>
+<section class="topic" id="q4" data-search="controlled component react react state controls the form element's value. login forms, validation, dropdowns and multi-step forms. the state setter updates the value; react renders the new value. controlled inputs make validation and conditional behavior easier.">
+<span class="tag">React</span><h2>4. Controlled Component</h2>
+<p><b>Simple meaning:</b> React state controls the form element's value.</p>
+<div class="answer"><b>Interview answer:</b> “A controlled component is a form element whose value is managed by React state. We use value and an event handler such as onChange to keep the input and state in sync.”</div>
+<h3>Example</h3><pre><code>import { useState } from "react";
+function Login() {
+  const [name, setName] = useState("");
+  return &lt;input value={name}
+    onChange={e =&gt; setName(e.target.value)} /&gt;;
+}</code></pre>
+<p><b>Real-world use:</b> Login forms, validation, dropdowns and multi-step forms.</p>
+<div class="tip"><b>Follow-up / important point:</b> The state setter updates the value; React renders the new value. Controlled inputs make validation and conditional behavior easier.</div>
+</section>
+<section class="topic" id="q5" data-search="uncontrolled component react the dom manages the input value. react reads it when needed, commonly through a ref. simple forms, file inputs and dom-oriented third-party integrations. controlled uses state and value/onchange. uncontrolled uses the dom and often a ref.">
+<span class="tag">React</span><h2>5. Uncontrolled Component</h2>
+<p><b>Simple meaning:</b> The DOM manages the input value. React reads it when needed, commonly through a ref.</p>
+<div class="answer"><b>Interview answer:</b> “An uncontrolled component stores its current form value in the DOM rather than React state. We can access that value using a ref.”</div>
+<h3>Example</h3><pre><code>import { useRef } from "react";
+function Login() {
+  const inputRef = useRef(null);
+  function submit() {
+    console.log(inputRef.current?.value);
+  }
+  return &lt;&gt;
+    &lt;input ref={inputRef} /&gt;
+    &lt;button onClick={submit}&gt;Submit&lt;/button&gt;
+  &lt;/&gt;;
+}</code></pre>
+<p><b>Real-world use:</b> Simple forms, file inputs and DOM-oriented third-party integrations.</p>
+<div class="tip"><b>Follow-up / important point:</b> Controlled uses state and value/onChange. Uncontrolled uses the DOM and often a ref.</div>
+</section>
+<section class="topic" id="q6" data-search="lazy loading react load a component or module only when the application needs it, rather than loading it all initially. large routes, reports, admin modules and rarely visited screens. a dynamic import can create a separate chunk. suspense displays fallback ui while the lazy component is loading.">
+<span class="tag">React</span><h2>6. Lazy Loading</h2>
+<p><b>Simple meaning:</b> Load a component or module only when the application needs it, rather than loading it all initially.</p>
+<div class="answer"><b>Interview answer:</b> “Lazy loading is a performance technique where a component or module is loaded only when required. In React, React.lazy is commonly used with Suspense to load components dynamically.”</div>
+<h3>Example</h3><pre><code>import { lazy, Suspense } from "react";
+const Reports = lazy(() =&gt; import("./Reports"));
+function App() {
+  return &lt;Suspense fallback={&lt;p&gt;Loading...&lt;/p&gt;}&gt;
+    &lt;Reports /&gt;
+  &lt;/Suspense&gt;;
+}</code></pre>
+<p><b>Real-world use:</b> Large routes, reports, admin modules and rarely visited screens.</p>
+<div class="tip"><b>Follow-up / important point:</b> A dynamic import can create a separate chunk. Suspense displays fallback UI while the lazy component is loading.</div>
+</section>
+<section class="topic" id="q7" data-search="error boundary react a component that catches certain errors in descendant rendering and displays fallback ui. protect dashboard widgets, report panels and independent sections. traditional error boundaries use class lifecycle methods. they do not catch event-handler errors, ordinary async callback errors or server-rendering errors; handle those separately.">
+<span class="tag">React</span><h2>7. Error Boundary</h2>
+<p><b>Simple meaning:</b> A component that catches certain errors in descendant rendering and displays fallback UI.</p>
+<div class="answer"><b>Interview answer:</b> “An Error Boundary catches JavaScript errors during rendering and lifecycle methods in its descendant component tree. It can log the error and show a fallback UI.”</div>
+<h3>Example</h3><pre><code>class ErrorBoundary extends React.Component {
+  state = { hasError: false };
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch(error, info) {
+    console.error(error, info);
+  }
+  render() {
+    if (this.state.hasError) return &lt;h2&gt;Something went wrong&lt;/h2&gt;;
+    return this.props.children;
+  }
+}
+// &lt;ErrorBoundary&gt;&lt;Dashboard /&gt;&lt;/ErrorBoundary&gt;</code></pre>
+<p><b>Real-world use:</b> Protect dashboard widgets, report panels and independent sections.</p>
+<div class="tip"><b>Follow-up / important point:</b> Traditional Error Boundaries use class lifecycle methods. They do not catch event-handler errors, ordinary async callback errors or server-rendering errors; handle those separately.</div>
+</section>
+<section class="topic" id="q8" data-search="react.memo react can skip rendering a component when its props have not changed, using shallow comparison by default. expensive child components that receive the same props frequently. react.memo memoizes a component; usememo memoizes a calculated value; usecallback memoizes a function reference. state or context changes can still re-render a memoized component.">
+<span class="tag">React</span><h2>8. React.memo</h2>
+<p><b>Simple meaning:</b> Can skip rendering a component when its props have not changed, using shallow comparison by default.</p>
+<div class="answer"><b>Interview answer:</b> “React.memo is a higher-order component that memoizes a functional component. It shallowly compares previous and next props by default and can skip a re-render when they are equal.”</div>
+<h3>Example</h3><pre><code>const User = React.memo(function User({ name }) {
+  console.log("User rendered");
+  return &lt;h2&gt;{name}&lt;/h2&gt;;
+});
+// If parent state changes but name stays the same,
+// React can skip rendering User.</code></pre>
+<p><b>Real-world use:</b> Expensive child components that receive the same props frequently.</p>
+<div class="tip"><b>Follow-up / important point:</b> React.memo memoizes a component; useMemo memoizes a calculated value; useCallback memoizes a function reference. State or context changes can still re-render a memoized component.</div>
+</section>
+<section class="topic" id="q9" data-search="event handler react a function that runs in response to a user action such as click, typing or form submission. buttons, forms, input changes, menus and dialogs. onclick={handleclick} passes a function reference. onclick={handleclick()} calls the function during render.">
+<span class="tag">React</span><h2>9. Event Handler</h2>
+<p><b>Simple meaning:</b> A function that runs in response to a user action such as click, typing or form submission.</p>
+<div class="answer"><b>Interview answer:</b> “An event handler is a function registered to respond to a user interaction. In React, we attach handlers through props such as onClick, onChange and onSubmit.”</div>
+<h3>Example</h3><pre><code>function App() {
+  function greet(name) {
+    console.log("Hello", name);
+  }
+  return &lt;button onClick={() =&gt; greet("Yogesh")}&gt;
+    Greet
+  &lt;/button&gt;;
+}</code></pre>
+<p><b>Real-world use:</b> Buttons, forms, input changes, menus and dialogs.</p>
+<div class="tip"><b>Follow-up / important point:</b> onClick={handleClick} passes a function reference. onClick={handleClick()} calls the function during render.</div>
+</section>
+<section class="topic" id="q10" data-search="higher-order component (hoc) react a function that takes a component and returns an enhanced component. authentication checks, permissions, logging and loading behavior. a hoc wraps/enhances a component. a custom hook shares stateful logic inside function components. hooks are often preferred in modern react.">
+<span class="tag">React</span><h2>10. Higher-Order Component (HOC)</h2>
+<p><b>Simple meaning:</b> A function that takes a component and returns an enhanced component.</p>
+<div class="answer"><b>Interview answer:</b> “A Higher-Order Component is a pattern for reusing component logic. It accepts a component and returns a new component with additional behavior or data.”</div>
+<h3>Example</h3><pre><code>function withLoading(WrappedComponent) {
+  return function Enhanced({ isLoading, ...props }) {
+    if (isLoading) return &lt;p&gt;Loading...&lt;/p&gt;;
+    return &lt;WrappedComponent {...props} /&gt;;
+  };
+}
+const UserListWithLoading = withLoading(UserList);</code></pre>
+<p><b>Real-world use:</b> Authentication checks, permissions, logging and loading behavior.</p>
+<div class="tip"><b>Follow-up / important point:</b> A HOC wraps/enhances a component. A custom Hook shares stateful logic inside function components. Hooks are often preferred in modern React.</div>
+</section>
+<section class="topic" id="q11" data-search="synthetic events react react's consistent wrapper around the browser's native event. consistent event handling across react applications. target is the originating element; currenttarget is the element whose handler is running. react 17 removed the old event pooling behavior.">
+<span class="tag">React</span><h2>11. Synthetic Events</h2>
+<p><b>Simple meaning:</b> React's consistent wrapper around the browser's native event.</p>
+<div class="answer"><b>Interview answer:</b> “A Synthetic Event is React's cross-browser wrapper around a native browser event. It provides a consistent event interface for React event handlers.”</div>
+<h3>Example</h3><pre><code>function handleClick(event) {
+  console.log(event.type);
+  console.log(event.target);
+  console.log(event.currentTarget);
+  console.log(event.nativeEvent);
+}
+&lt;button onClick={handleClick}&gt;Click&lt;/button&gt;</code></pre>
+<p><b>Real-world use:</b> Consistent event handling across React applications.</p>
+<div class="tip"><b>Follow-up / important point:</b> target is the originating element; currentTarget is the element whose handler is running. React 17 removed the old event pooling behavior.</div>
+</section>
+<section class="topic" id="q12" data-search="refs react a ref can point to a dom element or store a mutable value without causing a re-render when it changes. focus inputs, media controls, timer ids and dom library integration. useref does not trigger a render when current changes. usestate does trigger a render when its setter updates state.">
+<span class="tag">React</span><h2>12. Refs</h2>
+<p><b>Simple meaning:</b> A ref can point to a DOM element or store a mutable value without causing a re-render when it changes.</p>
+<div class="answer"><b>Interview answer:</b> “Refs let us access DOM elements directly or store mutable values between renders. Updating ref.current does not trigger a component re-render.”</div>
+<h3>Example</h3><pre><code>import { useRef } from "react";
+function App() {
+  const inputRef = useRef(null);
+  return &lt;&gt;
+    &lt;input ref={inputRef} /&gt;
+    &lt;button onClick={() =&gt; inputRef.current?.focus()}&gt;
+      Focus input
+    &lt;/button&gt;
+  &lt;/&gt;;
+}</code></pre>
+<p><b>Real-world use:</b> Focus inputs, media controls, timer IDs and DOM library integration.</p>
+<div class="tip"><b>Follow-up / important point:</b> useRef does not trigger a render when current changes. useState does trigger a render when its setter updates state.</div>
+</section>
+<section class="topic" id="q13" data-search="state vs props react props are inputs received from a parent. state is data managed by a component and updated over time. props communicate data between components; state stores changing ui data. a child should not directly mutate props. the parent can update its own state and pass new props.">
+<span class="tag">React</span><h2>13. State vs Props</h2>
+<p><b>Simple meaning:</b> Props are inputs received from a parent. State is data managed by a component and updated over time.</p>
+<div class="answer"><b>Interview answer:</b> “Props are read-only inputs passed from a parent to a child. State is component-managed data that can change. Updating state schedules a render with the new value.”</div>
+<h3>Example</h3><pre><code>function User({ name }) { // prop
+  return &lt;h2&gt;Hello {name}&lt;/h2&gt;;
+}
+function Counter() {
+  const [count, setCount] = React.useState(0); // state
+  return &lt;button onClick={() =&gt; setCount(c =&gt; c + 1)}&gt;
+    {count}
+  &lt;/button&gt;;
+}</code></pre>
+<p><b>Real-world use:</b> Props communicate data between components; state stores changing UI data.</p>
+<div class="tip"><b>Follow-up / important point:</b> A child should not directly mutate props. The parent can update its own state and pass new props.</div>
+</section>
+<section class="topic" id="q14" data-search="lifting state up react move shared state to the closest common parent so sibling components can use and update the same value. shared search filters, tabs, form fields, modal state and sibling components. for many distant consumers, consider context or a state-management library such as redux toolkit.">
+<span class="tag">React</span><h2>14. Lifting State Up</h2>
+<p><b>Simple meaning:</b> Move shared state to the closest common parent so sibling components can use and update the same value.</p>
+<div class="answer"><b>Interview answer:</b> “Lifting state up means moving shared state to the closest common parent component. The parent passes the value and update callback to children so they stay in sync.”</div>
+<h3>Example</h3><pre><code>function Parent() {
+  const [name, setName] = React.useState("");
+  return &lt;&gt;
+    &lt;input value={name}
+      onChange={e =&gt; setName(e.target.value)} /&gt;
+    &lt;p&gt;Name: {name}&lt;/p&gt;
+  &lt;/&gt;;
+}</code></pre>
+<p><b>Real-world use:</b> Shared search filters, tabs, form fields, modal state and sibling components.</p>
+<div class="tip"><b>Follow-up / important point:</b> For many distant consumers, consider Context or a state-management library such as Redux Toolkit.</div>
+</section>
+<section class="topic" id="q15" data-search="bundling, code splitting, lazy loading &amp; suspense react / build bundling prepares modules/assets for delivery. code splitting creates smaller chunks. lazy loading loads a chunk when needed. suspense shows fallback ui while supported content is waiting. load reports only when the user visits that route instead of putting every screen in the initial download. suspense is the fallback/loading boundary; it is not itself the code-splitting mechanism.">
+<span class="tag">React / Build</span><h2>15. Bundling, Code Splitting, Lazy Loading &amp; Suspense</h2>
+<p><b>Simple meaning:</b> Bundling prepares modules/assets for delivery. Code splitting creates smaller chunks. Lazy loading loads a chunk when needed. Suspense shows fallback UI while supported content is waiting.</p>
+<div class="answer"><b>Interview answer:</b> “Bundling prepares the application for delivery. Code splitting divides code into chunks. Lazy loading loads a chunk only when needed, and Suspense lets us show a fallback while a lazy component loads.”</div>
+<h3>Example</h3><pre><code>const Reports = React.lazy(() =&gt; import("./Reports"));
+function App() {
+  return &lt;React.Suspense fallback={&lt;p&gt;Loading...&lt;/p&gt;}&gt;
+    &lt;Reports /&gt;
+  &lt;/React.Suspense&gt;;
+}</code></pre>
+<p><b>Real-world use:</b> Load Reports only when the user visits that route instead of putting every screen in the initial download.</p>
+<div class="tip"><b>Follow-up / important point:</b> Suspense is the fallback/loading boundary; it is not itself the code-splitting mechanism.</div>
+</section>
+<section class="topic" id="q16" data-search="webpack build tools a configurable module bundler. it starts at an entry point, follows dependencies, processes files and produces output bundles. build react applications, process assets, split code and optimize production output. entry = starting point; output = generated files; loaders = transform files; plugins = extend build; tree shaking = remove unused exports when supported. vite uses native es modules in development and a production build pipeline (rolldown in current vite).">
+<span class="tag">Build tools</span><h2>16. Webpack</h2>
+<p><b>Simple meaning:</b> A configurable module bundler. It starts at an entry point, follows dependencies, processes files and produces output bundles.</p>
+<div class="answer"><b>Interview answer:</b> “Webpack builds a dependency graph from an entry point, processes files with loaders, applies plugins and generates output bundles for the browser.”</div>
+<h3>Example</h3><pre><code>// Simplified webpack.config.js
+const path = require("path");
+module.exports = {
+  mode: "production",
+  entry: "./src/index.js",
+  output: {
+    filename: "bundle.js",
+    path: path.resolve(__dirname, "dist")
+  }
+};</code></pre>
+<p><b>Real-world use:</b> Build React applications, process assets, split code and optimize production output.</p>
+<div class="tip"><b>Follow-up / important point:</b> Entry = starting point; output = generated files; loaders = transform files; plugins = extend build; tree shaking = remove unused exports when supported. Vite uses native ES modules in development and a production build pipeline (Rolldown in current Vite).</div>
+</section>
+<section class="topic" id="q17" data-search="event bubbling javascript / dom an event can travel from the target element upward through its ancestor elements. event delegation, nested clickable elements, dropdowns and modal interactions. the three phases are capturing (down), target, and bubbling (up). target is the originating element; currenttarget is the element handling the event.">
+<span class="tag">JavaScript / DOM</span><h2>17. Event Bubbling</h2>
+<p><b>Simple meaning:</b> An event can travel from the target element upward through its ancestor elements.</p>
+<div class="answer"><b>Interview answer:</b> “Event bubbling is a DOM event propagation phase in which an event moves from the target element up through its ancestors. We can stop it with stopPropagation when needed.”</div>
+<h3>Example</h3><pre><code>parent.addEventListener("click", () =&gt; {
+  console.log("Parent clicked");
+});
+child.addEventListener("click", (event) =&gt; {
+  console.log("Child clicked");
+  // event.stopPropagation();
+});
+// Clicking child: Child, then Parent.</code></pre>
+<p><b>Real-world use:</b> Event delegation, nested clickable elements, dropdowns and modal interactions.</p>
+<div class="tip"><b>Follow-up / important point:</b> The three phases are capturing (down), target, and bubbling (up). target is the originating element; currentTarget is the element handling the event.</div>
+</section>
+<section class="topic" id="q18" data-search="csr vs ssr frontend architecture csr renders mainly in the browser. ssr generates initial html on the server and sends it to the browser. csr is common for authenticated enterprise dashboards; ssr is useful for public, content-heavy and seo-focused pages. hydration attaches react behavior and event handlers to server-rendered html. ssr does not automatically guarantee better seo or speed; implementation matters.">
+<span class="tag">Frontend architecture</span><h2>18. CSR vs SSR</h2>
+<p><b>Simple meaning:</b> CSR renders mainly in the browser. SSR generates initial HTML on the server and sends it to the browser.</p>
+<div class="answer"><b>Interview answer:</b> “In CSR, rendering mainly happens in the browser after JavaScript loads. In SSR, the server generates initial HTML and sends it to the browser. SSR can improve initial content visibility and can help SEO.”</div>
+<h3>Example</h3><pre><code>// CSR: browser loads JS, then React renders.
+// SSR: server renders HTML, browser receives it,
+// then React hydrates it to attach interactivity.</code></pre>
+<p><b>Real-world use:</b> CSR is common for authenticated enterprise dashboards; SSR is useful for public, content-heavy and SEO-focused pages.</p>
+<div class="tip"><b>Follow-up / important point:</b> Hydration attaches React behavior and event handlers to server-rendered HTML. SSR does not automatically guarantee better SEO or speed; implementation matters.</div>
+</section>
+<section class="topic" id="q19" data-search="react deployment on aws aws / deployment for a static react frontend, build the app, store generated files in s3 and serve them through cloudfront. static enterprise frontend hosting. backend apis can be deployed separately on ecs, ec2, lambda or api gateway. know s3 (storage), cloudfront (cdn), route 53 (dns), acm (tls certificates), iam (permissions), codebuild/codepipeline or github actions (ci/cd), cloudwatch (monitoring). keep index.html cache short and hashed assets cacheable for longer.">
+<span class="tag">AWS / Deployment</span><h2>19. React deployment on AWS</h2>
+<p><b>Simple meaning:</b> For a static React frontend, build the app, store generated files in S3 and serve them through CloudFront.</p>
+<div class="answer"><b>Interview answer:</b> “I can deploy a static React build to S3 and use CloudFront as the CDN. A CI/CD pipeline can automate testing, build, upload and cache invalidation. Route 53 can manage DNS and ACM can provide the certificate.”</div>
+<h3>Example</h3><pre><code># Vite example
+npm install
+npm run build
+# Upload the generated dist/ files to S3.
+# Configure CloudFront with S3 as origin.
+# Automate build/upload/cache invalidation in CI/CD.</code></pre>
+<p><b>Real-world use:</b> Static enterprise frontend hosting. Backend APIs can be deployed separately on ECS, EC2, Lambda or API Gateway.</p>
+<div class="tip"><b>Follow-up / important point:</b> Know S3 (storage), CloudFront (CDN), Route 53 (DNS), ACM (TLS certificates), IAM (permissions), CodeBuild/CodePipeline or GitHub Actions (CI/CD), CloudWatch (monitoring). Keep index.html cache short and hashed assets cacheable for longer.</div>
+</section>
+<section class="topic" id="q20" data-search="microservices vs micro frontends architecture microservices split backend business capabilities into independent services. micro frontends split a frontend into independently developed/deployed ui parts. large products where separate teams own separate business capabilities or ui areas. module federation is a webpack feature that lets separately built apps expose and consume modules at runtime. a shell/host can load a remote module.">
+<span class="tag">Architecture</span><h2>20. Microservices vs Micro Frontends</h2>
+<p><b>Simple meaning:</b> Microservices split backend business capabilities into independent services. Micro Frontends split a frontend into independently developed/deployed UI parts.</p>
+<div class="answer"><b>Interview answer:</b> “Microservices divide backend functionality into independently deployable services. Micro Frontends divide frontend functionality into independently managed UI applications. Both can support team autonomy, but add integration and operational complexity.”</div>
+<h3>Example</h3><pre><code>// Example only:
+// Backend: User Service, Order Service, Payment Service.
+// Frontend: Shell app loads independently deployed
+// Dashboard, Reports and User Management modules.</code></pre>
+<p><b>Real-world use:</b> Large products where separate teams own separate business capabilities or UI areas.</p>
+<div class="tip"><b>Follow-up / important point:</b> Module Federation is a Webpack feature that lets separately built apps expose and consume modules at runtime. A shell/host can load a remote module.</div>
+</section>
+<section class="topic" id="q21" data-search="html / html5 web fundamentals html (hypertext markup language) defines the structure and meaning of web page content. css styles it; javascript adds behavior. every web page and react application's html entry document. semantic elements: header, nav, main, section, article, footer. div is a generic block container; span is a generic inline container. localstorage persists until cleared; sessionstorage is scoped to a tab session; cookies can be sent with matching http requests. avoid storing sensitive tokens in localstorage without considering xss.">
+<span class="tag">Web fundamentals</span><h2>21. HTML / HTML5</h2>
+<p><b>Simple meaning:</b> HTML (HyperText Markup Language) defines the structure and meaning of web page content. CSS styles it; JavaScript adds behavior.</p>
+<div class="answer"><b>Interview answer:</b> “HTML is the standard markup language used to structure web content. It defines elements such as headings, paragraphs, links, forms, images and semantic page sections.”</div>
+<h3>Example</h3><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;My page&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;Header&lt;/header&gt;
+  &lt;main&gt;&lt;h1&gt;Welcome&lt;/h1&gt;&lt;p&gt;Content&lt;/p&gt;&lt;/main&gt;
+  &lt;footer&gt;Footer&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p><b>Real-world use:</b> Every web page and React application's HTML entry document.</p>
+<div class="tip"><b>Follow-up / important point:</b> Semantic elements: header, nav, main, section, article, footer. div is a generic block container; span is a generic inline container. localStorage persists until cleared; sessionStorage is scoped to a tab session; cookies can be sent with matching HTTP requests. Avoid storing sensitive tokens in localStorage without considering XSS.</div>
+</section>
+<section class="topic" id="quick"><h2>Quick revision — all topics</h2><table><tr><th>Topic</th><th>Remember</th></tr><tr><td>1. Closure</td><td>A function keeps access to variables from its outer lexical scope, even after the outer function has finished.</td></tr><tr><td>2. Debouncing</td><td>Wait until the user stops triggering an event for a chosen time, then run the function. Each new event resets the timer.</td></tr><tr><td>3. Throttling</td><td>Limit how often a function can run. It runs at most once in a chosen time interval.</td></tr><tr><td>4. Controlled Component</td><td>React state controls the form element's value.</td></tr><tr><td>5. Uncontrolled Component</td><td>The DOM manages the input value. React reads it when needed, commonly through a ref.</td></tr><tr><td>6. Lazy Loading</td><td>Load a component or module only when the application needs it, rather than loading it all initially.</td></tr><tr><td>7. Error Boundary</td><td>A component that catches certain errors in descendant rendering and displays fallback UI.</td></tr><tr><td>8. React.memo</td><td>Can skip rendering a component when its props have not changed, using shallow comparison by default.</td></tr><tr><td>9. Event Handler</td><td>A function that runs in response to a user action such as click, typing or form submission.</td></tr><tr><td>10. Higher-Order Component (HOC)</td><td>A function that takes a component and returns an enhanced component.</td></tr><tr><td>11. Synthetic Events</td><td>React's consistent wrapper around the browser's native event.</td></tr><tr><td>12. Refs</td><td>A ref can point to a DOM element or store a mutable value without causing a re-render when it changes.</td></tr><tr><td>13. State vs Props</td><td>Props are inputs received from a parent. State is data managed by a component and updated over time.</td></tr><tr><td>14. Lifting State Up</td><td>Move shared state to the closest common parent so sibling components can use and update the same value.</td></tr><tr><td>15. Bundling, Code Splitting, Lazy Loading &amp; Suspense</td><td>Bundling prepares modules/assets for delivery. Code splitting creates smaller chunks. Lazy loading loads a chunk when needed. Suspense shows fallback UI while supported content is waiting.</td></tr><tr><td>16. Webpack</td><td>A configurable module bundler. It starts at an entry point, follows dependencies, processes files and produces output bundles.</td></tr><tr><td>17. Event Bubbling</td><td>An event can travel from the target element upward through its ancestor elements.</td></tr><tr><td>18. CSR vs SSR</td><td>CSR renders mainly in the browser. SSR generates initial HTML on the server and sends it to the browser.</td></tr><tr><td>19. React deployment on AWS</td><td>For a static React frontend, build the app, store generated files in S3 and serve them through CloudFront.</td></tr><tr><td>20. Microservices vs Micro Frontends</td><td>Microservices split backend business capabilities into independent services. Micro Frontends split a frontend into independently developed/deployed UI parts.</td></tr><tr><td>21. HTML / HTML5</td><td>HTML (HyperText Markup Language) defines the structure and meaning of web page content. CSS styles it; JavaScript adds behavior.</td></tr></table>
+<h3>How to answer in a Senior/Lead interview</h3><ol><li>Give a clear definition in one or two sentences.</li><li>Explain how it works.</li><li>Give a small code or practical example.</li><li>Explain where you would use it in an enterprise application.</li><li>Mention one limitation or trade-off when relevant.</li></ol>
+<div class="answer"><b>Important:</b> Do not only memorise definitions. Interviewers want to know when to use a concept, why you choose it, and what trade-offs it introduces.</div></section>
+</div></div><footer>React & JavaScript Interview Guide · Search topics · Print to save as PDF</footer></main>
+<script>
+function expandAll(open){document.querySelectorAll('.topic').forEach(e=>e.classList.toggle('expanded',open));}
+const search=document.getElementById('search');
+search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();document.querySelectorAll('.topic').forEach(s=>{s.classList.toggle('hidden',q && !(s.innerText+' '+(s.dataset.search||'')).toLowerCase().includes(q));});});
+</script></body></html>
